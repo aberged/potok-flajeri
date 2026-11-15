@@ -7,6 +7,7 @@ import type { Parity, Street } from '../model/addresses';
 import { ADDRESSES, DROPS, HISTORY, defaultSettings, type Settings } from '../model/config';
 import type { Drop } from '../model/drops';
 import { emptyTotals, type Totals } from '../model/totals';
+import type { ImportState } from './import';
 
 export type Phase = 'loading' | 'failed' | 'outdated' | 'previewFrame' | 'denied' | 'setup' | 'ready';
 
@@ -68,6 +69,8 @@ export type State = {
   drafts: Record<string, StreetDraft>;
   newStreetName: string;
   showArchived: boolean;
+  /** A file being imported on the Addresses screen. */
+  importer: ImportState | null;
 
   settingsDraft: Settings | null;
   /** The editor just made the config: the settings open with a word on what to do. */
@@ -104,6 +107,7 @@ export const state: State = {
   drafts: {},
   newStreetName: '',
   showArchived: false,
+  importer: null,
 
   settingsDraft: null,
   fresh: false,

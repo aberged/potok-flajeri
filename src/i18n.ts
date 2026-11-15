@@ -123,6 +123,50 @@ const sr = {
   tooManyNumbers: 'Ulica može da ima najviše 500 brojeva.',
   noStreetsYet: 'Još nema ulica. Dodaj prvu.',
 
+  streetsOne: '{n} ulica',
+  streetsFew: '{n} ulice',
+  streetsMany: '{n} ulica',
+  rowsOne: '{n} red',
+  rowsFew: '{n} reda',
+  rowsMany: '{n} redova',
+  importTitle: 'Uvoz iz Excela ili CSV-a',
+  importHint: 'Tabela sa kolonama Ulica, Broj i, po želji, Sandučići. Broj može da bude i opseg ili spisak, npr. „1-25, 27a“. Prazna ćelija ulice znači istu ulicu kao u redu iznad.',
+  importAdditive: 'Uvoz samo dodaje: nove ulice i brojeve, sandučiće gde ih tabela ima, i vraća iz arhive ono što tabela navodi. Ništa ne briše i ne arhivira.',
+  importChoose: 'Izaberi fajl',
+  importReading: 'Čitam fajl…',
+  importOldXls: 'Stari Excel format (.xls) ne može da se pročita. U Excelu ga sačuvaj kao .xlsx ili CSV.',
+  importUnreadable: 'Fajl ne može da se pročita. Probaj .xlsx ili CSV.',
+  importTooBig: 'Fajl je veći od 5 MB.',
+  importEmpty: 'U fajlu nema popunjenih redova.',
+  importSheet: 'List',
+  importHeader: 'Prvi red su nazivi kolona',
+  importColStreet: 'Ulica',
+  importColNumber: 'Broj',
+  importColBoxes: 'Sandučići',
+  importNone: 'nema',
+  importInStreet: 'na kraju naziva ulice (Glavna 12)',
+  importColumn: 'kolona {name}',
+  importRead: 'Pročitano {rows}: {streets}, {numbers}.',
+  importChanges: 'Novih ulica: {a} · novih brojeva: {b} · vraćeno iz arhive: {c} · izmenjenih sandučića: {d}',
+  importNothing: 'Sve iz tabele već postoji. Nema šta da se upiše.',
+  importNewStreet: 'nova',
+  importRestoredStreet: 'vraćena iz arhive',
+  importAdded: 'novih brojeva: {n}',
+  importRestored: 'vraćeno iz arhive: {n}',
+  importBoxes: 'izmenjeni sandučići: {n}',
+  importUnchanged: 'bez izmena',
+  importTooMany: 'više od 500 brojeva, preskače se',
+  importProblems: 'Šta nije pročitano',
+  importRowNoStreet: 'Red {row}: nema naziva ulice.',
+  importRowBadNumber: 'Red {row}: „{text}“ nije kućni broj.',
+  importRowBadBoxes: 'Red {row}: „{text}“ nije broj sandučića, pa sandučići nisu upisani.',
+  importMore: '… i još {n}',
+  importRun: 'Uvezi {n}',
+  importRunning: 'Upisujem {a} od {b}…',
+  importDone: 'Uvoz je gotov: upisano je {n}.',
+  importFailed: 'Nije upisano {n}: {error} Uvezi isti fajl ponovo, a već upisano se neće ponoviti.',
+  importAgain: 'Drugi fajl',
+
   rolesTitle: 'Ko šta sme',
   permRead: 'Vidi zbirove',
   permReadHint: 'Koliko je flajera ostavljeno po adresi, ulici i ukupno.',
@@ -267,6 +311,50 @@ const en: Record<Key, string> = {
   tooManyNumbers: 'A street can have at most 500 numbers.',
   noStreetsYet: 'No streets yet. Add the first one.',
 
+  streetsOne: '{n} street',
+  streetsFew: '{n} streets',
+  streetsMany: '{n} streets',
+  rowsOne: '{n} row',
+  rowsFew: '{n} rows',
+  rowsMany: '{n} rows',
+  importTitle: 'Import from Excel or CSV',
+  importHint: 'A table with the columns Street, Number and, if you have them, Letterboxes. A number may be a range or a list, e.g. "1-25, 27a". An empty street cell means the street of the row above.',
+  importAdditive: 'An import only adds: new streets and numbers, letterboxes where the table has them, and it restores what the table names from the archive. It deletes and archives nothing.',
+  importChoose: 'Choose a file',
+  importReading: 'Reading the file…',
+  importOldXls: 'The old Excel format (.xls) cannot be read. Save it as .xlsx or CSV in Excel.',
+  importUnreadable: 'The file cannot be read. Try .xlsx or CSV.',
+  importTooBig: 'The file is larger than 5 MB.',
+  importEmpty: 'The file has no filled rows.',
+  importSheet: 'Sheet',
+  importHeader: 'The first row names the columns',
+  importColStreet: 'Street',
+  importColNumber: 'Number',
+  importColBoxes: 'Letterboxes',
+  importNone: 'none',
+  importInStreet: 'at the end of the street name (Main 12)',
+  importColumn: 'column {name}',
+  importRead: 'Read {rows}: {streets}, {numbers}.',
+  importChanges: 'New streets: {a} · new numbers: {b} · restored from the archive: {c} · letterboxes changed: {d}',
+  importNothing: 'Everything in the table is there already. Nothing to write.',
+  importNewStreet: 'new',
+  importRestoredStreet: 'restored from the archive',
+  importAdded: 'new numbers: {n}',
+  importRestored: 'restored: {n}',
+  importBoxes: 'letterboxes changed: {n}',
+  importUnchanged: 'no changes',
+  importTooMany: 'more than 500 numbers, skipped',
+  importProblems: 'What was not read',
+  importRowNoStreet: 'Row {row}: no street name.',
+  importRowBadNumber: 'Row {row}: "{text}" is not a house number.',
+  importRowBadBoxes: 'Row {row}: "{text}" is not a number of letterboxes, so none were entered.',
+  importMore: '… and {n} more',
+  importRun: 'Import {n}',
+  importRunning: 'Writing {a} of {b}…',
+  importDone: 'Import done: {n} written.',
+  importFailed: '{n} not written: {error} Import the same file again; what is written already is not repeated.',
+  importAgain: 'Another file',
+
   rolesTitle: 'Who may do what',
   permRead: 'Sees the counts',
   permReadHint: 'How many flyers were left per address, per street and in all.',
@@ -299,8 +387,8 @@ const LETTERS: Record<string, string> = {
 
 const PAIRS: Record<string, string> = { lj: 'љ', nj: 'њ', dž: 'џ' };
 
-// Words the Latin text keeps as they are: placeholders, names and the API.
-const KEPT = /(\{[a-z]+\}|Potok|API)/g;
+// Words the Latin text keeps as they are: placeholders, names, the API and file formats.
+const KEPT = /(\{[a-z]+\}|Potok|API|Excel|CSV|xlsx|xls)/g;
 
 /** Serbian Latin as Cyrillic: the app's own words, never what people typed. */
 export function toCyrillic(text: string): string {
@@ -344,7 +432,7 @@ function pluralForm(n: number, lang: Lang): 'One' | 'Few' | 'Many' {
   return 'Many';
 }
 
-export type PluralKey = 'flyers' | 'numbers' | 'boxes' | 'entries' | 'addresses';
+export type PluralKey = 'flyers' | 'numbers' | 'boxes' | 'entries' | 'addresses' | 'streets' | 'rows';
 
 export function translator(tag: string) {
   const lang = language(tag);

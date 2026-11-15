@@ -39,6 +39,22 @@ Pravila prave podešavanja (`rulesFor` u [src/model/config.ts](src/model/config.
 
 - **Istorija.** Ko vidi zbirove mora da čita i same unose, a uz svaki unos Potok šalje i autora. Aplikacija istoriju prikazuje samo ulogama za istoriju, ali član sa pravom da vidi zbirove mogao bi kroz API da pročita i ko je šta uneo. To piše i u podešavanjima.
 
+## Uvoz ulica i brojeva
+
+Na ekranu Adrese, ko sme da upisuje ulice i brojeve može da ih uveze iz tabele: CSV (i onaj koji Excel sačuva sa `;` i u kodnoj strani Windows-1250) ili Excel `.xlsx`. Stari `.xls` se ne čita i aplikacija kaže da se sačuva kao `.xlsx` ili CSV.
+
+- **Kolone.** Aplikacija sama pogađa kolone po nazivima u prvom redu (Ulica, Broj, Sandučići), a bez njih po onome što ćelije sadrže. Sve može da se promeni pre uvoza, kao i list radne sveske.
+- **Broj.** Može biti i opseg ili spisak („1-25, 27a“). Može biti i na kraju naziva ulice, u istoj koloni („Glavna 12a“).
+- **Prazna ćelija ulice** znači istu ulicu kao u redu iznad.
+- **Pregled pre uvoza.** Pre upisa se vidi šta će se promeniti po ulici i koji redovi nisu pročitani.
+- **Uvoz samo dodaje.** Dodaje nove ulice i brojeve, upisuje sandučiće tamo gde ih tabela ima i vraća iz arhive ono što tabela navodi. Ništa ne briše i ne arhivira.
+- **Prepoznavanje postojećih.** Ulica se prepoznaje po nazivu bez obzira na velika slova, kvačice i pismo („djure jaksica“ je „Đure Jakšića“), a broj po oznaci.
+- **Upis.** Upisuje se ulica po ulica, svaka spojena sa ulicom kakva je u trenutku upisa. Kad Potok javi da je bilo previše upisa za kratko vreme, aplikacija sačeka pa pokuša ponovo. Isti fajl može da se uveze ponovo: što je već upisano neće se ponoviti.
+
+**Primer:** [primeri/mz-dunav-novi-sad.xlsx](primeri/mz-dunav-novi-sad.xlsx) ima 14 ulica i 201 kućni broj mesne zajednice „Dunav“ u Novom Sadu. To su sve adrese iz OpenStreetMap-a unutar granice MZ (OSM relacija [13798662](https://www.openstreetmap.org/relation/13798662), granica iz otvorenih podataka katastra, šifra MZ 803103), preuzete 15. 11. 2026. OSM ne mora da ima svaku adresu, a sandučići su prazni. Podaci: © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+
+Excel se čita bez biblioteke: `.xlsx` je zip sa XML fajlovima, pregledač ga raspakuje (`DecompressionStream`), a [src/model/sheet.ts](src/model/sheet.ts) čita samo ono što tabela treba.
+
 Kada urednik prvi put otvori aplikaciju, ona odmah sačuva podrazumevani config (sa pravilima) i otvori podešavanja, a posle čuvanja ekran Adrese. Dok toga nema, ostali članovi vide da administrator još nije podesio aplikaciju.
 
 ## Brzi start
@@ -77,13 +93,17 @@ Stranica Potoka upisuje jezik u `<html lang>` okvira: `sr`, `sr-Cyrl` ili `en`. 
 |---|---|
 | [index.html](index.html) | koren aplikacije i opis za karticu linka, koji mora da bude u `<body>` |
 | [src/main.ts](src/main.ts) | ulaz |
-| [src/model/](src/model/) | čiste funkcije: podešavanja i pravila, ulice i brojevi (sortiranje, opsezi), unosi, zbirovi, pretraga, formati |
-| [src/model/model.test.ts](src/model/model.test.ts) | vitest testovi |
-| [src/store/](src/store/) | stanje, čitanje i žive izmene (`data.ts`), upisi (`actions.ts`) |
+| [src/model/](src/model/) | čiste funkcije: podešavanja i pravila, ulice i brojevi (sortiranje, opsezi), unosi, zbirovi, pretraga, formati, čitanje CSV-a i `.xlsx`-a i uvoz |
+| [src/model/model.test.ts](src/model/model.test.ts), [src/model/import.test.ts](src/model/import.test.ts) | vitest testovi |
+| [src/store/](src/store/) | stanje, čitanje i žive izmene (`data.ts`), upisi (`actions.ts`), uvoz (`import.ts`) |
 | [src/views/](src/views/) | lit-html prikaz: pregled i unos, adresa sa istorijom, uređivanje ulica, podešavanja |
 | [src/views/icons.ts](src/views/icons.ts) | Heroicons, piše ga [scripts/icons.mjs](scripts/icons.mjs) (`npm run icons`) iz paketa `heroicons` |
 | [src/dev-tools.ts](src/dev-tools.ts), [src/dev-theme.css](src/dev-theme.css) | samo za dev |
 | [src/potok.ts](src/potok.ts), [src/potok-dev.ts](src/potok-dev.ts), [vite.config.ts](vite.config.ts) | iz šablona, bez izmena |
+
+## Logo
+
+[logo/flajeri-logo.svg](logo/flajeri-logo.svg) je znak aplikacije: flajer koji ulazi u prorez poštanskog sandučeta. [logo/flajeri-avatar-512.png](logo/flajeri-avatar-512.png) i [logo/flajeri-avatar-1024.png](logo/flajeri-avatar-1024.png) su za avatar grupe u Potoku. Podloga je preko celog kvadrata, pa se dobro vidi i kad Potok iseče sliku u krug.
 
 ## Licenca
 

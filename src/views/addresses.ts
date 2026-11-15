@@ -32,6 +32,7 @@ import {
 import { canEditAddresses, state, update, type StreetDraft, type StreetValue } from '../store/state';
 import { button, card, cardHead, field, iconButton, notice, num, select, ui } from './common';
 import { icon } from './icons';
+import { importCard } from './import';
 
 const PROBLEMS: Record<StreetProblem, Parameters<typeof ui.t>[0]> = {
   streetName: 'streetNameMissing',
@@ -216,6 +217,7 @@ export function addressesView() {
       <h2 class="fl-section-title">${t('addressesTitle')}</h2>
     </div>
     ${editable ? html`<p class="fl-hint">${t('addressesHint')}</p>` : notice(t('addressesReadOnly'), 'info')}
+    ${editable ? importCard() : nothing}
 
     ${editable
       ? card(

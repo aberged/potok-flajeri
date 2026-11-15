@@ -39,6 +39,12 @@ describe('house numbers', () => {
     expect(parseNumberList('3;3 3, 12/1 bb').labels).toEqual(['3', '12/1', 'bb']);
   });
 
+  it('take Cyrillic letters, the same as Latin ones', () => {
+    expect(parseNumberList('12а, 12a, 2ц, 4Б').labels).toEqual(['12а', '2ц', '4Б']);
+    const s = street('s', 'Глaвна', ['12a']);
+    expect(addNumbers(s, ['12а', '2c']).skipped).toBe(1);
+  });
+
   it('keep parity to ranges and repeats out', () => {
     expect(parseNumberList('1-4, 7', 'even').labels).toEqual(['2', '4', '7']);
     expect(parseNumberList('5, 5A, 5a').labels).toEqual(['5', '5A']);

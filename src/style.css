@@ -1566,3 +1566,138 @@ body {
   background: color-mix(in oklab, var(--fl-warn) 16%, transparent);
   color: var(--fl-warn-ink);
 }
+
+/* ---------- Import ---------- */
+
+.fl-file-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.fl-file-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.fl-file-button:focus-within {
+  outline: 2px solid var(--fl-ring);
+  outline-offset: 2px;
+}
+
+.fl-import-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--fl-radius-field);
+  background: var(--fl-raised);
+}
+
+.fl-import-file-name {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fl-import-file-name > svg {
+  flex: none;
+  color: var(--fl-muted);
+}
+
+.fl-import-mapping {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.fl-import-mapping .fl-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.fl-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.fl-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--fl-accent);
+}
+
+.fl-import-changes {
+  font-weight: 600;
+}
+
+.fl-import-streets {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--fl-line);
+  border-radius: var(--fl-radius-field);
+  overflow: hidden;
+}
+
+.fl-import-street {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--fl-line);
+  font-size: 14px;
+}
+
+.fl-import-street:last-child {
+  border-bottom: 0;
+}
+
+.fl-import-streets > .fl-hint {
+  padding: 8px 12px;
+}
+
+.fl-import-name {
+  font-weight: 600;
+}
+
+.fl-import-what {
+  color: var(--fl-muted);
+  font-size: 13px;
+}
+
+.fl-import-new .fl-import-what,
+.fl-import-changed .fl-import-what {
+  color: var(--fl-good-ink);
+}
+
+.fl-import-bad .fl-import-what {
+  color: var(--fl-warn-ink);
+}
+
+.fl-import-problems {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--fl-soft-ink);
+}
+
+.fl-import-progress,
+.fl-import-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

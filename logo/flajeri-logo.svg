@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Flajeri</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B7DEB"/>
+      <stop offset="1" stop-color="#1541A8"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1D50BE"/>
+      <stop offset="1" stop-color="#103382"/>
+    </linearGradient>
+    <linearGradient id="slot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#030E2B"/>
+      <stop offset="1" stop-color="#0A2260"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#06163F" flood-opacity="0.35"/>
+    </filter>
+    <!-- The flyer shows down to the middle of the slot, where it goes in. -->
+    <clipPath id="above">
+      <rect x="0" y="0" width="512" height="319"/>
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed background, so a round or rounded crop looks the same. -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="420" cy="92" r="150" fill="#FFFFFF" opacity="0.06"/>
+
+  <!-- The door of a letterbox: the slot, and a keyhole below it. -->
+  <rect x="84" y="236" width="344" height="196" rx="44" fill="url(#plate)" filter="url(#shadow)"/>
+  <rect x="85.5" y="237.5" width="341" height="193" rx="42.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="3"/>
+  <rect x="124" y="302" width="264" height="32" rx="16" fill="url(#slot)"/>
+  <rect x="124" y="288" width="264" height="10" rx="5" fill="#FFFFFF" opacity="0.14"/>
+  <circle cx="256" cy="376" r="22" fill="#FFFFFF" opacity="0.14"/>
+  <circle cx="256" cy="371" r="8" fill="#06173F"/>
+  <path d="M251.5 374 H260.5 L263 389 H249 Z" fill="#06173F"/>
+
+  <!-- The flyer, tilted, going into the slot. -->
+  <g clip-path="url(#above)">
+    <g transform="rotate(-8 256 318)" filter="url(#shadow)">
+      <path d="M160 92 H314 L352 130 V360 H160 Z" fill="#FFFFFF"/>
+      <path d="M314 92 V130 H352 Z" fill="#D5E1FA"/>
+      <rect x="184" y="124" width="104" height="24" rx="7" fill="#FFB21F"/>
+      <rect x="184" y="170" width="144" height="13" rx="6.5" fill="#C3D2F0"/>
+      <rect x="184" y="196" width="128" height="13" rx="6.5" fill="#C3D2F0"/>
+      <rect x="184" y="222" width="144" height="13" rx="6.5" fill="#C3D2F0"/>
+      <rect x="184" y="248" width="96" height="13" rx="6.5" fill="#C3D2F0"/>
+    </g>
+  </g>
+</svg>

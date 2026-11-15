@@ -1,21 +1,14 @@
 // Finding an address as people type it: "glavna 12", "Đure 4", "ђуре".
 
 import { labelKey, type HouseNumber, type Street } from './addresses';
-
-const CYRILLIC: Record<string, string> = {
-  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'd', е: 'e', ж: 'z', з: 'z', и: 'i', ј: 'j', к: 'k', л: 'l',
-  љ: 'lj', м: 'm', н: 'n', њ: 'nj', о: 'o', п: 'p', р: 'r', с: 's', т: 't', ћ: 'c', у: 'u', ф: 'f',
-  х: 'h', ц: 'c', ч: 'c', џ: 'dz', ш: 's',
-};
+import { toLatin } from './latin';
 
 /** Text as a search compares it: no case, no marks, Cyrillic as Latin, "dj" as "đ". */
 export function fold(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[а-яђјљњћџ]/g, (letter) => CYRILLIC[letter] ?? letter)
+  return toLatin(text.toLowerCase())
     .replace(/đ/g, 'd')
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/dj/g, 'd');
 }
 

@@ -6,6 +6,7 @@
 
 import type { PotokData } from '../potok';
 import { newId } from './ids';
+import { toLatin } from './latin';
 
 export type HouseNumber = {
   id: string;
@@ -117,10 +118,10 @@ export function compareHouseNumbers(a: string, b: string): number {
 
 export const sortedNumbers = (numbers: HouseNumber[]) => [...numbers].sort((a, b) => compareHouseNumbers(a.label, b.label));
 
-/** The same label, as people would read it: "12A" and "12 a" are "12a". */
-export const labelKey = (label: string) => label.toLowerCase().replace(/\s+/g, '');
+/** The same label, as people would read it: "12A", "12 a" and "12а" (Cyrillic) are "12a". */
+export const labelKey = (label: string) => toLatin(label.toLowerCase().replace(/\s+/g, ''));
 
-const LABEL = /^[0-9a-zčćđšž][0-9a-zčćđšž/.-]*$/iu;
+const LABEL = /^[0-9a-zčćđšžа-шђјљњћџ][0-9a-zčćđšžа-шђјљњћџ/.-]*$/iu;
 
 /**
  * "1-25, 27a, 31-41" as labels. A range takes every number in it, or only the
