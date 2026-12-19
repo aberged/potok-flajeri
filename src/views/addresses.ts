@@ -31,6 +31,7 @@ import {
 } from '../store/actions';
 import { canEditAddresses, state, update, type StreetDraft, type StreetValue } from '../store/state';
 import { button, card, cardHead, field, iconButton, notice, num, select, ui } from './common';
+import { exportAddressesCard } from './export';
 import { icon } from './icons';
 import { importCard } from './import';
 
@@ -218,6 +219,7 @@ export function addressesView() {
     </div>
     ${editable ? html`<p class="fl-hint">${t('addressesHint')}</p>` : notice(t('addressesReadOnly'), 'info')}
     ${editable ? importCard() : nothing}
+    ${editable ? exportAddressesCard() : nothing}
 
     ${editable
       ? card(

@@ -1701,3 +1701,26 @@ body {
   flex-direction: column;
   gap: 8px;
 }
+
+/* ---------- Export ---------- */
+
+.fl-export-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fl-export-row > .fl-grow {
+  flex: 1 1 14rem;
+}
+
+.fl-export-row .fl-hint {
+  margin: 0;
+}
+
+.fl-export-sep {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fl-line);
+}

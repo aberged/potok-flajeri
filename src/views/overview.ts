@@ -9,6 +9,7 @@ import { addCoverage, coverage, type Coverage } from '../model/totals';
 import { openAddress, openAddresses, setSearch, toggleStreet } from '../store/actions';
 import { canEditAddresses, canEnter, canRead, state, type StreetValue } from '../store/state';
 import { amountControl, button, card, flyers, iconButton, notice, num, progress, ui } from './common';
+import { exportFlyersRow } from './export';
 import { icon } from './icons';
 
 const MAX_ROWS = 150;
@@ -100,7 +101,8 @@ function summary(streets: StreetValue[]) {
           ${all.boxesKnown > 0 ? html`<span class="fl-summary-stat">${icon('inbox', 'size-4')}${t.plural('boxes', all.boxes, { n: num(all.boxes) })}</span>` : nothing}
         </div>
       </div>
-      ${all.addresses > 0 ? progress(all.covered, all.addresses, t('coveredOf', { a: all.covered, b: all.addresses })) : nothing}`,
+      ${all.addresses > 0 ? progress(all.covered, all.addresses, t('coveredOf', { a: all.covered, b: all.addresses })) : nothing}
+      ${canRead() && streets.length > 0 ? html`<div class="fl-export-sep">${exportFlyersRow()}</div>` : nothing}`,
     { id: 'summary', className: 'fl-hero' },
   );
 }

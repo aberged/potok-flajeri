@@ -5,6 +5,11 @@
 
 export type Sheet = { name: string; rows: string[][] };
 
+/** A cell of a sheet to write: a number stays a number, nothing is an empty cell. */
+export type Cell = string | number | null | undefined;
+
+export type SheetOut = { name: string; rows: Cell[][] };
+
 export type SheetError = 'oldXls' | 'unreadable' | 'empty' | 'tooBig';
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -239,6 +244,238 @@ export async function readXlsx(bytes: Uint8Array): Promise<Sheet[]> {
     if (xml) sheets.push({ name: attr(sheet[1], 'name') ?? `${sheets.length + 1}`, rows: sheetRows(xml, shared) });
   }
   return sheets;
+}
+
+// ---------- Writing ----------
+
+/** "A", "B", …, "AA": how a spreadsheet names its columns. */
+export function columnName(index: number): string {
+  let n = index + 1;
+  let out = '';
+  while (n > 0) {
+    out = String.fromCharCode(65 + ((n - 1) % 26)) + out;
+    n = Math.floor((n - 1) / 26);
+  }
+  return out;
+}
+
+const csvCell = (cell: Cell, delimiter: string): string => {
+  const text = cell === null || cell === undefined ? '' : String(cell);
+  return text.includes(delimiter) || /["\r\n]/.test(text) || /^\s|\s$/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+};
+
+/** Rows as CSV with `;`, as a Serbian Excel saves it, with CRLF line ends and quotes where a cell needs them. */
+export function toCsv(rows: Cell[][]): string {
+  return rows.map((row) => row.map((cell) => csvCell(cell, ';')).join(';')).join('\r\n');
+}
+
+/** Text as XML: control characters XML does not allow go, the rest is escaped. */
+function xmlEscape(value: string): string {
+  return value
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+const XML_HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+
+/** A sheet name Excel takes: at most 31 characters, no []:*?/\, and no repeats. */
+function sheetName(name: string, used: Set<string>): string {
+  const base =
+    name
+      .replace(/[\[\]:*?/\\\r\n]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^'+|'+$/g, '')
+      .slice(0, 31)
+      .trim() || 'Sheet';
+  let out = base;
+  for (let n = 2; used.has(out.toLowerCase()); n++) {
+    const suffix = ` ${n}`;
+    out = `${base.slice(0, 31 - suffix.length).trim()}${suffix}`;
+  }
+  used.add(out.toLowerCase());
+  return out;
+}
+
+function sheetXml(rows: Cell[][]): string {
+  const body = rows
+    .map((row, r) => {
+      const cells = row
+        .map((cell, c) => {
+          const ref = `${columnName(c)}${r + 1}`;
+          const style = r === 0 ? ' s="1"' : '';
+          if (cell === null || cell === undefined || cell === '') return `<c r="${ref}"${style}/>`;
+          if (typeof cell === 'number') return Number.isFinite(cell) ? `<c r="${ref}"${style}><v>${cell}</v></c>` : `<c r="${ref}"${style}/>`;
+          return `<c r="${ref}"${style} t="inlineStr"><is><t xml:space="preserve">${xmlEscape(String(cell))}</t></is></c>`;
+        })
+        .join('');
+      return `<row r="${r + 1}">${cells}</row>`;
+    })
+    .join('');
+  return `${XML_HEAD}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${body}</sheetData></worksheet>`;
+}
+
+// The least Excel takes: Calibri 11, and a second font in bold for the first row.
+const STYLES = `${XML_HEAD}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>`;
+
+function workbookXml(names: string[]): string {
+  const sheets = names.map((name, i) => `<sheet name="${xmlEscape(name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('');
+  return `${XML_HEAD}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets}</sheets></workbook>`;
+}
+
+function workbookRelsXml(count: number): string {
+  const sheets = Array.from(
+    { length: count },
+    (_, i) =>
+      `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`,
+  ).join('');
+  return `${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets}<Relationship Id="rId${count + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+}
+
+function contentTypesXml(count: number): string {
+  const sheets = Array.from(
+    { length: count },
+    (_, i) =>
+      `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`,
+  ).join('');
+  return (
+    `${XML_HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    sheets +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    '</Types>'
+  );
+}
+
+const ROOT_RELS = `${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+
+// ---------- A zip to write ----------
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) === 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+/** The CRC-32 of the bytes, as zip keeps it. */
+export function crc32(data: Uint8Array): number {
+  let c = 0xffffffff;
+  for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function dosTime(date: Date): { time: number; date: number } {
+  const year = Math.max(1980, date.getFullYear());
+  return {
+    time: (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2),
+    date: ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate(),
+  };
+}
+
+/** A zip of the files, stored without compression, as Excel reads it. */
+export function writeZip(files: { name: string; data: Uint8Array }[], now = new Date()): Uint8Array {
+  const encoder = new TextEncoder();
+  const { time, date } = dosTime(now);
+  const parts: Uint8Array[] = [];
+  const central: Uint8Array[] = [];
+  let offset = 0;
+
+  for (const file of files) {
+    const name = encoder.encode(file.name);
+    const crc = crc32(file.data);
+
+    const local = new Uint8Array(30 + name.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, time, true);
+    lv.setUint16(12, date, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, file.data.length, true);
+    lv.setUint32(22, file.data.length, true);
+    lv.setUint16(26, name.length, true);
+    lv.setUint16(28, 0, true);
+    local.set(name, 30);
+
+    const entry = new Uint8Array(46 + name.length);
+    const ev = new DataView(entry.buffer);
+    ev.setUint32(0, 0x02014b50, true);
+    ev.setUint16(4, 20, true);
+    ev.setUint16(6, 20, true);
+    ev.setUint16(8, 0x0800, true);
+    ev.setUint16(10, 0, true);
+    ev.setUint16(12, time, true);
+    ev.setUint16(14, date, true);
+    ev.setUint32(16, crc, true);
+    ev.setUint32(20, file.data.length, true);
+    ev.setUint32(24, file.data.length, true);
+    ev.setUint16(28, name.length, true);
+    ev.setUint16(30, 0, true);
+    ev.setUint16(32, 0, true);
+    ev.setUint16(34, 0, true);
+    ev.setUint16(36, 0, true);
+    ev.setUint32(38, 0, true);
+    ev.setUint32(42, offset, true);
+    entry.set(name, 46);
+
+    parts.push(local, file.data);
+    central.push(entry);
+    offset += local.length + file.data.length;
+  }
+
+  const centralSize = central.reduce((sum, entry) => sum + entry.length, 0);
+  const end = new Uint8Array(22);
+  const view = new DataView(end.buffer);
+  view.setUint32(0, 0x06054b50, true);
+  view.setUint16(8, files.length, true);
+  view.setUint16(10, files.length, true);
+  view.setUint32(12, centralSize, true);
+  view.setUint32(16, offset, true);
+
+  const all = [...parts, ...central, end];
+  const out = new Uint8Array(all.reduce((sum, part) => sum + part.length, 0));
+  let at = 0;
+  for (const part of all) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+}
+
+/**
+ * Sheets as an .xlsx: the first row of each sheet is bold and a sheet's text
+ * stays text, so numbers like "12a" do not turn into dates or sums.
+ */
+export function writeXlsx(sheets: SheetOut[]): Uint8Array {
+  if (sheets.length === 0) throw new Error('no sheets');
+  const encoder = new TextEncoder();
+  const used = new Set<string>();
+  const names = sheets.map((sheet) => sheetName(sheet.name, used));
+  const text = (value: string) => encoder.encode(value);
+
+  return writeZip([
+    { name: '[Content_Types].xml', data: text(contentTypesXml(sheets.length)) },
+    { name: '_rels/.rels', data: text(ROOT_RELS) },
+    { name: 'xl/workbook.xml', data: text(workbookXml(names)) },
+    { name: 'xl/_rels/workbook.xml.rels', data: text(workbookRelsXml(sheets.length)) },
+    { name: 'xl/styles.xml', data: text(STYLES) },
+    ...sheets.map((sheet, i) => ({
+      name: `xl/worksheets/sheet${i + 1}.xml`,
+      data: text(sheetXml(sheet.rows)),
+    })),
+  ]);
 }
 
 // ---------- A file ----------

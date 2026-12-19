@@ -53,7 +53,13 @@ Na ekranu Adrese, ko sme da upisuje ulice i brojeve može da ih uveze iz tabele:
 
 **Primer:** [primeri/mz-dunav-novi-sad.xlsx](primeri/mz-dunav-novi-sad.xlsx) ima 14 ulica i 201 kućni broj mesne zajednice „Dunav“ u Novom Sadu. To su sve adrese iz OpenStreetMap-a unutar granice MZ (OSM relacija [13798662](https://www.openstreetmap.org/relation/13798662), granica iz otvorenih podataka katastra, šifra MZ 803103), preuzete 15. 11. 2026. OSM ne mora da ima svaku adresu, a sandučići su prazni. Podaci: © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
 
-Excel se čita bez biblioteke: `.xlsx` je zip sa XML fajlovima, pregledač ga raspakuje (`DecompressionStream`), a [src/model/sheet.ts](src/model/sheet.ts) čita samo ono što tabela treba.
+Excel se čita i piše bez biblioteke: `.xlsx` je zip sa XML fajlovima, pregledač ga raspakuje (`DecompressionStream`), a [src/model/sheet.ts](src/model/sheet.ts) čita samo ono što tabela treba. Izvoz piše minimalan `.xlsx` (zip bez kompresije i XML listove) i CSV.
+
+## Izvoz adresa i flajera
+
+- **Adrese.** Na ekranu Adrese, ispod uvoza, ko sme da upisuje ulice i brojeve ima karticu „Izvoz adresa“ sa dugmadima za CSV i Excel (`.xlsx`). Izvoze se aktivne ulice i brojevi, kolone su `Ulica`, `Broj`, `Sandučići` — jedan red po broju, a ulica bez brojeva dobija jedan red sa praznim brojem. Iste kolone uvoz prepoznaje, pa izvezeni fajl može ponovo da se uveze; arhivirane ulice i brojevi se ne izvoze, da ih uvoz ne bi vraćao iz arhive.
+- **Podeljeni flajeri.** Na ekranu Flajeri, ko vidi zbirove, ispod zbira ima „Izvoz podeljenih flajera“ (CSV ili Excel). CSV ima red po adresi: `Ulica`, `Broj`, `Sandučići`, `Flajeri`, `Arhivirano` — sve adrese u upotrebi (i sa nulom) i arhivirane samo ako imaju flajere. Excel ima još listove „Po ulicama“ (brojeva, sandučići, ukupno flajera) i „Unosi“ (ulica, broj, koliko, kada i ko); „Unosi“ se dodaju samo onima koji vide istoriju. Ko vidi samo svoje unose nema izvoz flajera.
+- **Fajlovi.** CSV je sa `;` i UTF-8 BOM-om, da ga srpski Excel otvori sa kvačicama; `.xlsx` se pravi bez biblioteke, kao zip sa XML fajlovima. Imena su, na primer, `adrese-2026-12-19.csv` i `flajeri-2026-12-19.xlsx`, sa imenom grupe kad ga ima.
 
 Kada urednik prvi put otvori aplikaciju, ona odmah sačuva podrazumevani config (sa pravilima) i otvori podešavanja, a posle čuvanja ekran Adrese. Dok toga nema, ostali članovi vide da administrator još nije podesio aplikaciju.
 
@@ -93,10 +99,10 @@ Stranica Potoka upisuje jezik u `<html lang>` okvira: `sr`, `sr-Cyrl` ili `en`. 
 |---|---|
 | [index.html](index.html) | koren aplikacije i opis za karticu linka, koji mora da bude u `<body>` |
 | [src/main.ts](src/main.ts) | ulaz |
-| [src/model/](src/model/) | čiste funkcije: podešavanja i pravila, ulice i brojevi (sortiranje, opsezi), unosi, zbirovi, pretraga, formati, čitanje CSV-a i `.xlsx`-a i uvoz |
-| [src/model/model.test.ts](src/model/model.test.ts), [src/model/import.test.ts](src/model/import.test.ts) | vitest testovi |
-| [src/store/](src/store/) | stanje, čitanje i žive izmene (`data.ts`), upisi (`actions.ts`), uvoz (`import.ts`) |
-| [src/views/](src/views/) | lit-html prikaz: pregled i unos, adresa sa istorijom, uređivanje ulica, podešavanja |
+| [src/model/](src/model/) | čiste funkcije: podešavanja i pravila, ulice i brojevi (sortiranje, opsezi), unosi, zbirovi, pretraga, formati, čitanje i pisanje CSV-a i `.xlsx`-a, uvoz i izvoz |
+| [src/model/model.test.ts](src/model/model.test.ts), [src/model/import.test.ts](src/model/import.test.ts), [src/model/export.test.ts](src/model/export.test.ts) | vitest testovi |
+| [src/store/](src/store/) | stanje, čitanje i žive izmene (`data.ts`), upisi (`actions.ts`), uvoz (`import.ts`), izvoz (`export.ts`) |
+| [src/views/](src/views/) | lit-html prikaz: pregled i unos, adresa sa istorijom, uređivanje ulica, izvoz, podešavanja |
 | [src/views/icons.ts](src/views/icons.ts) | Heroicons, piše ga [scripts/icons.mjs](scripts/icons.mjs) (`npm run icons`) iz paketa `heroicons` |
 | [src/dev-tools.ts](src/dev-tools.ts), [src/dev-theme.css](src/dev-theme.css) | samo za dev |
 | [src/potok.ts](src/potok.ts), [src/potok-dev.ts](src/potok-dev.ts), [vite.config.ts](vite.config.ts) | iz šablona, bez izmena |

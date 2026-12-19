@@ -45,6 +45,7 @@ const OUTLINE = {
   edit: 'pencil-square',
   archive: 'archive-box',
   restore: 'arrow-uturn-left',
+  download: 'arrow-down-tray',
   close: 'x-mark',
   warning: 'exclamation-triangle',
   info: 'information-circle',

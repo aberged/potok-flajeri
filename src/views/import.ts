@@ -5,7 +5,7 @@
 import { html, nothing } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import type { RowProblem } from '../model/import';
-import type { SheetError } from '../model/sheet';
+import { columnName, type SheetError } from '../model/sheet';
 import { closeImport, importPreview, openImportFile, runImport, setImportMapping, setImportSheet } from '../store/import';
 import { state } from '../store/state';
 import { errorText } from '../store/actions';
@@ -42,23 +42,12 @@ function fileButton(label: string, kind: 'soft' | 'text') {
   </label>`;
 }
 
-/** "A", "B", …, "AA": how a spreadsheet names its columns. */
-function letters(index: number): string {
-  let n = index + 1;
-  let out = '';
-  while (n > 0) {
-    out = String.fromCharCode(65 + ((n - 1) % 26)) + out;
-    n = Math.floor((n - 1) / 26);
-  }
-  return out;
-}
-
 function columnOptions(rows: string[][], header: boolean) {
   const t = ui.t;
   const width = Math.min(50, Math.max(1, ...rows.slice(0, 50).map((row) => row.length)));
   const first = rows.find((row) => row.some((c) => c.trim() !== '')) ?? [];
   return Array.from({ length: width }, (_, i) => {
-    const name = header && first[i]?.trim() ? `${letters(i)} · ${first[i].trim().slice(0, 30)}` : letters(i);
+    const name = header && first[i]?.trim() ? `${columnName(i)} · ${first[i].trim().slice(0, 30)}` : columnName(i);
     return { value: String(i), label: t('importColumn', { name }) };
   });
 }
