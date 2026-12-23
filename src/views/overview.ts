@@ -4,6 +4,7 @@
 
 import { html, nothing } from 'lit-html';
 import { compareNames, sortedNumbers, type HouseNumber } from '../model/addresses';
+import { MAX_SEARCH } from '../model/route';
 import { searchStreets } from '../model/search';
 import { addCoverage, coverage, type Coverage } from '../model/totals';
 import { openAddress, openAddresses, setSearch, toggleStreet } from '../store/actions';
@@ -116,6 +117,7 @@ function searchBox() {
       class="fl-field fl-search-field"
       type="search"
       autocomplete="off"
+      maxlength=${MAX_SEARCH}
       aria-label=${t('search')}
       placeholder=${t('searchPlaceholder')}
       .value=${state.search}

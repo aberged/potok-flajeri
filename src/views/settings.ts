@@ -4,7 +4,7 @@
 
 import { html, nothing } from 'lit-html';
 import { PERMISSIONS, type Permission } from '../model/config';
-import { changeSettings, goOverview, saveSettings } from '../store/actions';
+import { backToOverview, changeSettings, saveSettings } from '../store/actions';
 import { state } from '../store/state';
 import { button, card, cardHead, notice, rolePicker, ui } from './common';
 
@@ -42,7 +42,7 @@ export function settingsView() {
 
     <div class="fl-actions fl-sticky-actions">
       ${dirty ? html`<span class="fl-hint fl-grow" id="settings-unsaved">${t('unsavedSettings')}</span>` : html`<span class="fl-grow"></span>`}
-      ${state.fresh ? nothing : button(t('cancel'), goOverview, { kind: 'text', id: 'settings-cancel', disabled: busy })}
+      ${state.fresh ? nothing : button(t('cancel'), backToOverview, { kind: 'text', id: 'settings-cancel', disabled: busy })}
       ${button(t('save'), () => void saveSettings(), { kind: 'primary', icon: 'check', id: 'settings-save', busy, disabled: !dirty && !state.fresh })}
     </div>
   </div>`;

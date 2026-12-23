@@ -63,6 +63,25 @@ Excel se čita i piše bez biblioteke: `.xlsx` je zip sa XML fajlovima, pregleda
 
 Kada urednik prvi put otvori aplikaciju, ona odmah sačuva podrazumevani config (sa pravilima) i otvori podešavanja, a posle čuvanja ekran Adrese. Dok toga nema, ostali članovi vide da administrator još nije podesio aplikaciju.
 
+## Adresa ekrana
+
+Ekran na kom je aplikacija stoji u adresi strane, u parametru `?page=`, koji Potok drži i vraća aplikaciji (`linkPage`, `getLinkedPage`, `onLinkedPageChange`):
+
+| Ekran | `?page=` |
+|---|---|
+| Flajeri (pregled) | nema parametra, ili samo pretraga i otvorene ulice (ispod) |
+| Adresa | `/address/<id broja>` |
+| Ulice i brojevi | `/addresses` |
+| Podešavanja | `/settings` |
+| Pregled: otvorene ulice | `/street/<id ulice>`, ponavlja se: `/street/bulevar/street/djure` |
+| Pregled: pretraga | `/search/<šta je ukucano>`, na kraju: `/street/bulevar/search/djure%204` |
+
+- **Link na adresu.** Kopiran link otvara aplikaciju baš na onom ekranu koji je bio otvoren; npr. `?page=/address/bulevar-1` vodi pravo na Bulevar oslobođenja 1, a `?page=/search/djure%204` na pretragu „djure 4“.
+- **Pretraga i otvorene ulice.** Kucanje u pretragu i otvaranje ili zatvaranje ulice menjaju adresu u mestu, bez novog koraka istorije. Kad link ili Nazad dovedu pregled sa otvorenim ulicama, prva od njih se skroluje u vidno polje (ispod zaglavlja). Strana koju Potok prima ima najviše 1024 znaka, pa se tekst pretrage u adresi seče na 100 znaka (toliko prima i polje pretrage), a od otvorenih ulica u adresi je onoliko koliko staje.
+- **Nazad i Napred.** Prelazak na drugi ekran je novi korak istorije, pa Nazad (i povlačenje prstom na telefonu) vraća na ekran pre, a stranica se ne napušta. Pretraga i otvorene ulice pripadaju pregledu: kad se pređe na adresu i vrati nazad, ostaju kakve su bile u koraku na koji se Nazad vratio. Strelica Nazad u aplikaciji i „Otkaži“ u podešavanjima menjaju adresu u mestu, pa Nazad u pregledaču ide dalje.
+- **Prava.** Ekran koji gledalac ne sme da otvori (Podešavanja za neurednika, Ulice i brojevi za onoga ko ne menja adrese) i putanja koju aplikacija ne poznaje (i nepotpuna, npr. `/street/` ili `/search/a/b`) vode na pregled bez pretrage i otvorenih ulica. Nepoznata adresa prikazuje „Te adrese više nema“ sa dugmetom Nazad.
+- **Stariji Potok.** Ako stranica nema `linkPage`, aplikacija radi kao pre: bez adrese i bez koraka u istoriji.
+
 ## Brzi start
 
 ```sh
@@ -86,6 +105,7 @@ Ostali parametri:
 - `?live=1` upisuje nasumičan unos na svake 3 sekunde, da se vidi osvežavanje uživo.
 - `?seed=empty` počinje bez config-a.
 - `?lang=en` ili `?lang=sr-Cyrl` bira drugi jezik.
+- `?page=/address/bulevar-1`, `?page=/addresses`, `?page=/settings`, `?page=/street/bulevar` ili `?page=/search/djure%204` otvara aplikaciju na tom ekranu, ulici ili pretrazi (isti parametar koji Potok drži u adresi strane).
 
 Seed u [src/dev-tools.ts](src/dev-tools.ts) pravi četiri ulice sa brojevima i sandučićima, jednu arhiviranu ulicu i unose više komšija, među njima jednu ispravku. Za novi početak: `localStorage.clear()`.
 
@@ -99,9 +119,9 @@ Stranica Potoka upisuje jezik u `<html lang>` okvira: `sr`, `sr-Cyrl` ili `en`. 
 |---|---|
 | [index.html](index.html) | koren aplikacije i opis za karticu linka, koji mora da bude u `<body>` |
 | [src/main.ts](src/main.ts) | ulaz |
-| [src/model/](src/model/) | čiste funkcije: podešavanja i pravila, ulice i brojevi (sortiranje, opsezi), unosi, zbirovi, pretraga, formati, čitanje i pisanje CSV-a i `.xlsx`-a, uvoz i izvoz |
-| [src/model/model.test.ts](src/model/model.test.ts), [src/model/import.test.ts](src/model/import.test.ts), [src/model/export.test.ts](src/model/export.test.ts) | vitest testovi |
-| [src/store/](src/store/) | stanje, čitanje i žive izmene (`data.ts`), upisi (`actions.ts`), uvoz (`import.ts`), izvoz (`export.ts`) |
+| [src/model/](src/model/) | čiste funkcije: podešavanja i pravila, ulice i brojevi (sortiranje, opsezi), unosi, zbirovi, pretraga, formati, čitanje i pisanje CSV-a i `.xlsx`-a, uvoz i izvoz, ekran u adresi strane (`route.ts`) |
+| [src/model/model.test.ts](src/model/model.test.ts), [src/model/import.test.ts](src/model/import.test.ts), [src/model/export.test.ts](src/model/export.test.ts), [src/model/route.test.ts](src/model/route.test.ts) | vitest testovi |
+| [src/store/](src/store/) | stanje, čitanje i žive izmene (`data.ts`), upisi (`actions.ts`), uvoz (`import.ts`), izvoz (`export.ts`), praćenje adrese ekrana (`route.ts`) |
 | [src/views/](src/views/) | lit-html prikaz: pregled i unos, adresa sa istorijom, uređivanje ulica, izvoz, podešavanja |
 | [src/views/icons.ts](src/views/icons.ts) | Heroicons, piše ga [scripts/icons.mjs](scripts/icons.mjs) (`npm run icons`) iz paketa `heroicons` |
 | [src/dev-tools.ts](src/dev-tools.ts), [src/dev-theme.css](src/dev-theme.css) | samo za dev |

@@ -855,12 +855,40 @@ export type PotokSdk = {
    */
   shareGroup(id: number, options?: { inApp?: boolean }): Promise<{ ok: true } | PotokError>;
   /**
-   * Puts a group in the page's address, with no new history entry, so that the
-   * address opens this app on it. The app finds it again with `getLinkedGroup`.
+   * Puts a group in the page's address, so that the address opens this app on
+   * it; the app finds it again with `getLinkedGroup`. Without `push` the
+   * address changes in place. With `push` it is a new entry of the browser's
+   * history, as a site goes to another page: Back brings the one before, and
+   * the app hears of it through `onLinkedGroupChange` instead of the page
+   * leaving. null takes the group out of the address. `entry` is the number of
+   * the history entry the app is on (null for one it did not push).
    */
-  linkGroup(id: number): Promise<{ ok: true } | PotokError>;
-  /** The group in the page's address. Nothing checks it: `aroundId` does. */
-  getLinkedGroup(): Promise<{ ok: true; group_id: number | null } | PotokError>;
+  linkGroup(
+    id: number | null,
+    options?: { push?: boolean },
+  ): Promise<{ ok: true; entry: number | null } | PotokError>;
+  /** The group in the page's address and the entry of the history. Nothing checks it: `aroundId` does. */
+  getLinkedGroup(): Promise<{ ok: true; group_id: number | null; entry: number | null } | PotokError>;
+  /**
+   * Puts the screen the app shows in the page's address as `?page=<path>`, so
+   * that the address opens the app there and a copied link names it; the app
+   * finds it again with `getLinkedPage`. Without `push` the address changes in
+   * place, as a site's pages do. With `push` it is a new entry of the browser's
+   * history: Back brings the screen before, and the app hears of it through
+   * `onLinkedPageChange` instead of the page leaving. null takes it out of the
+   * address. `entry` is the number of the history entry the app is on. A frame
+   * in a sheet over a map answers `unavailable`.
+   */
+  linkPage(page: string | null, options?: { push?: boolean }): Promise<{ ok: true; entry: number | null } | PotokError>;
+  /** The page in the page's address and the entry of the history; both null outside the group's page. */
+  getLinkedPage(): Promise<{ ok: true; page: string | null; entry: number | null } | PotokError>;
+  /**
+   * Back or Forward brought the page to another entry the app pushed
+   * (`linkPage` with `push`), or to the address it opened with: show that
+   * screen, the first one for null. Returns a function that removes the
+   * listener.
+   */
+  onLinkedPageChange(listener: (change: { page: string | null; entry: number | null }) => void): () => void;
   /**
    * For a guest (`getCurrentProfile()` resolves to null): takes the page to
    * Potok's log-in, which brings them back to this group. A frame cannot leave

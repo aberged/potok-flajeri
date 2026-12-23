@@ -7,6 +7,7 @@ import { ADDRESSES, DROPS, defaultSettings, fromConfigData, toConfigData } from 
 import { fromDropData } from '../model/drops';
 import { addDrop, computeTotals } from '../model/totals';
 import type { PotokConfigReply, PotokError, PotokValueChange } from '../potok';
+import { followPage } from './route';
 import { canRead, state, update, viewerId, type DropValue, type StreetValue, type Value } from './state';
 
 export const asStreet = (v: Value): StreetValue | null => {
@@ -111,6 +112,9 @@ export async function boot() {
 
   if (ticker) clearInterval(ticker);
   ticker = setInterval(() => update((s) => (s.now = Date.now())), 60_000);
+
+  // The screen a link opened on, once there are streets and entries to show it with.
+  followPage();
 }
 
 export async function loadRoles() {

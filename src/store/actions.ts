@@ -6,10 +6,11 @@ import { addNumbers, newStreet, parseNumberList, streetProblems, toStreetData, t
 import { ADDRESSES, DROPS, fromConfigData, toConfigData, type Settings } from '../model/config';
 import { parseAmount, toDropData } from '../model/drops';
 import { signed } from '../model/format';
+import { pathOf, type OverviewView } from '../model/route';
 import type { Translate } from '../i18n';
 import type { PotokError } from '../potok';
 import { addressName, loadRoles, putDrop, putStreet, refreshConfig } from './data';
-import { canEditAddresses, state, toast, update, type StreetDraft, type Value } from './state';
+import { canEditAddresses, state, toast, update, type Screen, type StreetDraft, type Value } from './state';
 
 let t: Translate;
 
@@ -58,34 +59,73 @@ export function confirm(title: string, text: string, action: () => void, options
 
 const toTop = () => requestAnimationFrame(() => window.scrollTo({ top: 0 }));
 
-export function goOverview() {
+/** What the overview shows, as the page's address names it: the search typed and the streets open. */
+export function overviewView(): OverviewView {
+  return { search: state.search, open: Object.keys(state.expanded) };
+}
+
+/** Puts the search and the streets open a page names on the overview. */
+export function applyView(view: OverviewView) {
   update((s) => {
-    s.screen = { kind: 'overview' };
-    s.settingsDraft = null;
+    s.search = view.search;
+    const expanded: Record<string, true> = {};
+    for (const id of view.open) expanded[id] = true;
+    s.expanded = expanded;
   });
+}
+
+/**
+ * Shows a screen, and leaves the page's address alone: what `showPage` shows
+ * for a link and for Back. The drafts of a settings left behind go with it,
+ * and the settings open with the ones saved.
+ */
+export function applyScreen(screen: Screen) {
+  update((s) => {
+    s.screen = screen;
+    if (screen.kind === 'settings') s.settingsDraft = structuredClone(s.settings);
+    else s.settingsDraft = null;
+  });
+  if (screen.kind === 'settings' && !state.roles) void loadRoles();
   toTop();
+}
+
+/**
+ * Puts the screen in the page's address: a new entry of the history, so that
+ * Back comes back to it, or in place. The overview's search and its open
+ * streets go with it. A page older than this build keeps no address, and the
+ * app goes on without one.
+ */
+export function writePage(screen: Screen, push = true) {
+  if (typeof window.potok.linkPage !== 'function') return;
+  void window.potok.linkPage(pathOf(screen, overviewView()), { push }).catch(() => {});
+}
+
+/** Shows a screen and puts it in the page's address. */
+export function go(screen: Screen) {
+  applyScreen(screen);
+  writePage(screen);
+}
+
+/** Back from a screen: the overview in place of this one, so the page's Back goes further. */
+export function backToOverview() {
+  applyScreen({ kind: 'overview' });
+  writePage({ kind: 'overview' }, false);
+}
+
+export function goOverview() {
+  go({ kind: 'overview' });
 }
 
 export function openAddress(id: string) {
-  update((s) => (s.screen = { kind: 'address', id }));
-  toTop();
+  go({ kind: 'address', id });
 }
 
 export function openAddresses() {
-  update((s) => {
-    s.screen = { kind: 'addresses' };
-    s.settingsDraft = null;
-  });
-  toTop();
+  go({ kind: 'addresses' });
 }
 
 export function openSettings() {
-  update((s) => {
-    s.screen = { kind: 'settings' };
-    s.settingsDraft = structuredClone(s.settings);
-  });
-  if (!state.roles) void loadRoles();
-  toTop();
+  go({ kind: 'settings' });
 }
 
 // --- Overview ---
@@ -95,10 +135,15 @@ export function toggleStreet(id: string) {
     if (s.expanded[id]) delete s.expanded[id];
     else s.expanded[id] = true;
   });
+  // In place: opening or closing a street is no step of the history the page's Back walks.
+  writePage(state.screen, false);
 }
 
 export function setSearch(text: string) {
+  if (state.search === text) return;
   update((s) => (s.search = text));
+  // In place as well: typing a search leaves no step behind for Back.
+  writePage(state.screen, false);
 }
 
 export function setAmount(numberId: string, text: string) {

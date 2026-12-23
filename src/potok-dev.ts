@@ -96,6 +96,7 @@ const SHAPE_LEVELS = [6, 8, 10, 12, 14, 16];
 const MAP_CONFIG_STORAGE_KEY = 'potok-dev:map-config';
 const POLL_PAGE_SIZE = 30;
 const LINK_PARAM = 'at';
+const PAGE_PARAM = 'page';
 const DEFAULT_LIST_LIMIT = 50;
 const MAX_LIST_LIMIT = 200;
 const DEFAULT_SUBGROUP_LIMIT = 20;
@@ -153,6 +154,19 @@ function deliverNewValue(value: PotokValue) {
 const pollListeners = new Set<(id: number) => void>();
 const subgroupListeners = new Set<() => void>();
 const sheetListeners = new Set<(id: number) => void>();
+const pageListeners = new Set<(change: { page: string | null; entry: number | null }) => void>();
+
+// The entry of this page's history the app pushed (`linkPage` with `push`).
+function linkedEntry(): number | null {
+  const entry = (history.state as { potokEntry?: unknown } | null)?.potokEntry;
+  return typeof entry === 'number' ? entry : null;
+}
+
+// Back and Forward between the entries the app pushed, as potok's page tells them.
+window.addEventListener('popstate', () => {
+  const page = { page: new URLSearchParams(location.search).get(PAGE_PARAM), entry: linkedEntry() };
+  setTimeout(() => pageListeners.forEach((listener) => listener(page)));
+});
 
 // Places that did not fit in localStorage, until the next reload.
 let memoryPlaces: PotokPlace[] | null = null;
@@ -1340,17 +1354,44 @@ function createServer(el: HTMLElement) {
       return { ok: true };
     },
 
-    linkGroup(id: number): { ok: true } | PotokError {
-      if (!Number.isSafeInteger(id) || id <= 0) return { ok: false, error: 'invalid_group' };
+    linkGroup(id: number | null, push: boolean): { ok: true; entry: number | null } | PotokError {
+      if (id !== null && (!Number.isSafeInteger(id) || id <= 0)) return { ok: false, error: 'invalid_group' };
 
       const url = new URL(location.href);
-      url.searchParams.set(LINK_PARAM, String(id));
+      if (id === null) url.searchParams.delete(LINK_PARAM);
+      else url.searchParams.set(LINK_PARAM, String(id));
+
+      if (push && url.href !== location.href) {
+        const entry = Date.now();
+        history.pushState({ ...(history.state ?? {}), potokEntry: entry }, '', url);
+        return { ok: true, entry };
+      }
+
       history.replaceState(history.state, '', url);
-      return { ok: true };
+      return { ok: true, entry: linkedEntry() };
     },
 
-    getLinkedGroup(): { ok: true; group_id: number | null } {
-      return { ok: true, group_id: Number(new URLSearchParams(location.search).get(LINK_PARAM)) || null };
+    getLinkedGroup(): { ok: true; group_id: number | null; entry: number | null } {
+      return { ok: true, group_id: Number(new URLSearchParams(location.search).get(LINK_PARAM)) || null, entry: linkedEntry() };
+    },
+
+    linkPage(page: string | null, push: boolean): { ok: true; entry: number | null } | PotokError {
+      const url = new URL(location.href);
+      if (page === null) url.searchParams.delete(PAGE_PARAM);
+      else url.searchParams.set(PAGE_PARAM, page);
+
+      if (push && url.href !== location.href) {
+        const entry = Date.now();
+        history.pushState({ ...(history.state ?? {}), potokEntry: entry }, '', url);
+        return { ok: true, entry };
+      }
+
+      history.replaceState(history.state, '', url);
+      return { ok: true, entry: linkedEntry() };
+    },
+
+    getLinkedPage(): { ok: true; page: string | null; entry: number | null } {
+      return { ok: true, page: new URLSearchParams(location.search).get(PAGE_PARAM), entry: linkedEntry() };
     },
 
     openLogin(): { ok: true } | PotokError {
@@ -2216,12 +2257,26 @@ function createSdk(server: DevServer): PotokSdk {
       return server.shareGroup(id, options.inApp);
     },
 
-    async linkGroup(id) {
-      return server.linkGroup(id);
+    async linkGroup(id, options = {}) {
+      return server.linkGroup(id, options.push === true);
     },
 
     async getLinkedGroup() {
       return server.getLinkedGroup();
+    },
+
+    async linkPage(page, options = {}) {
+      return server.linkPage(typeof page === 'string' ? page : null, options.push === true);
+    },
+
+    async getLinkedPage() {
+      return server.getLinkedPage();
+    },
+
+    onLinkedPageChange(listener) {
+      if (typeof listener !== 'function') return () => {};
+      pageListeners.add(listener);
+      return () => pageListeners.delete(listener);
     },
 
     async openLogin() {

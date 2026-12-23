@@ -5,7 +5,7 @@
 import { html, nothing } from 'lit-html';
 import { when } from '../model/format';
 import { addressHistory } from '../model/totals';
-import { goOverview } from '../store/actions';
+import { backToOverview } from '../store/actions';
 import { findAddress } from '../store/data';
 import { canEnter, canSeeHistory, state, viewerId, type DropValue } from '../store/state';
 import { amountControl, button, card, cardHead, flyers, notice, num, signed, ui } from './common';
@@ -32,7 +32,7 @@ export function addressView(id: string) {
   if (!found) {
     return html`<div class="fl-column">
       ${notice(t('addressNotFound'), 'warning', 'address-missing')}
-      <div>${button(t('back'), goOverview, { kind: 'secondary', icon: 'back', id: 'address-back' })}</div>
+      <div>${button(t('back'), backToOverview, { kind: 'secondary', icon: 'back', id: 'address-back' })}</div>
     </div>`;
   }
 

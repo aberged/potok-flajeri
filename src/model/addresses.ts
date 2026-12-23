@@ -29,7 +29,7 @@ export const MAX_NUMBERS = 500;
 export const MAX_BOXES = 9999;
 export const MAX_LABEL = 20;
 export const MAX_STREET_NAME = 120;
-const MAX_ID = 40;
+export const MAX_ID = 40;
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 

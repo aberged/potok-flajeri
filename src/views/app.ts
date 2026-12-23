@@ -4,7 +4,7 @@
 // and cards.
 
 import { html, nothing } from 'lit-html';
-import { goOverview, openAddresses, openSettings } from '../store/actions';
+import { backToOverview, goOverview, openAddresses, openSettings } from '../store/actions';
 import { boot } from '../store/data';
 import { canEditAddresses, isEditor, state, update } from '../store/state';
 import { addressView } from './address';
@@ -22,7 +22,7 @@ function topBar() {
   return html`<header class="fl-topbar" id="topbar">
     <div class="fl-topbar-row">
       ${screen.kind === 'address'
-        ? iconButton('back', t('back'), goOverview, { id: 'back', className: 'fl-back' })
+        ? iconButton('back', t('back'), backToOverview, { id: 'back', className: 'fl-back' })
         : html`<span class="fl-tile" aria-hidden="true">${icon('flyer', 'size-6')}</span>`}
       <div class="fl-topbar-title">
         <span class="fl-topbar-name" id="group-name">${state.groupName || t('appName')}</span>
